@@ -81,13 +81,17 @@ sections.forEach(sec => navObserver.observe(sec));
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xbgyqaoz';
 
+
 async function sendMsg(e) {
   e.preventDefault();
 
   const form = e.target;
   const btn = form.querySelector('button[type="submit"]');
 
-  if (!btn) return;
+  if (!btn) {
+    alert('Submit button not found. Check your HTML.');
+    return;
+  }
 
   const originalText = btn.textContent;
 
@@ -98,35 +102,48 @@ async function sendMsg(e) {
 
   btn.disabled = true;
   btn.textContent = 'SENDING...';
-  btn.style.background = '#334155';
 
   try {
-    const response = await fetch(FORMSPREE_ENDPOINT, {
-      method: 'POST',
-      body: new FormData(form),
-      headers: {
-        'Accept': 'application/json'
+    const response = await fetch(
+      'https://formspree.io/f/xbgyqaoz',
+      {
+        method: 'POST',
+        body: new FormData(form),
+        headers: {
+          Accept: 'application/json'
+        }
       }
-    });
+    );
 
-    const result = await response.json();
+    const responseText = await response.text();
+
+    let result = {};
+    try {
+      result = JSON.parse(responseText);
+    } catch {
+      result = { message: responseText };
+    }
+
+    console.log('Formspree HTTP status:', response.status);
+    console.log('Formspree response:', result);
 
     if (!response.ok) {
       throw new Error(
         result.errors?.map(err => err.message).join(', ') ||
-        'Message could not be sent.'
+        result.error ||
+        result.message ||
+        `HTTP error ${response.status}`
       );
     }
 
     btn.textContent = 'MESSAGE SENT ✓';
     btn.style.background = '#16a34a';
-
     form.reset();
 
   } catch (error) {
-    console.error('Formspree error:', error);
+    console.error('Contact form error:', error);
 
-    btn.textContent = 'FAILED - TRY AGAIN';
+    btn.textContent = 'FAILED: ' + error.message;
     btn.style.background = '#dc2626';
 
   } finally {
@@ -135,6 +152,6 @@ async function sendMsg(e) {
     setTimeout(() => {
       btn.textContent = originalText;
       btn.style.background = '';
-    }, 3000);
+    }, 5000);
   }
 }
