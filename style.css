@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /* ── RESET & TOKENS ── */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -488,7 +487,6 @@ footer p {
   .scroll-hint                      { display: none; }
   .hero-btns                        { flex-direction: column; }
   .btn-primary, .btn-ghost          { text-align: center; }
-=======
 /* ── RESET & TOKENS ── */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -978,5 +976,5 @@ footer p {
   .scroll-hint                      { display: none; }
   .hero-btns                        { flex-direction: column; }
   .btn-primary, .btn-ghost          { text-align: center; }
->>>>>>> 06d06543a95f7df7c13accf6e9536354c096c08f
+}
 }

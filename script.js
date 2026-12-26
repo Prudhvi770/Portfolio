@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /* ── SCROLL PROGRESS BAR ── */
 window.addEventListener('scroll', () => {
   const el  = document.getElementById('prog');
@@ -92,7 +91,6 @@ function sendMsg(e) {
       btn.style.background = '';
     }, 3000);
   }, 1200);
-=======
 /* ── SCROLL PROGRESS BAR ── */
 window.addEventListener('scroll', () => {
   const el  = document.getElementById('prog');
@@ -186,5 +184,5 @@ function sendMsg(e) {
       btn.style.background = '';
     }, 3000);
   }, 1200);
->>>>>>> 06d06543a95f7df7c13accf6e9536354c096c08f
+}
 }
