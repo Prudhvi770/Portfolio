@@ -22,7 +22,6 @@ function closeMenu() {
   document.getElementById('mobileMenu')?.classList.remove('open');
 }
 
-// Close menu when clicking outside
 document.addEventListener('click', (e) => {
   const menu = document.getElementById('mobileMenu');
   const btn = document.querySelector('.hamburger');
@@ -81,17 +80,14 @@ sections.forEach(sec => navObserver.observe(sec));
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xbgyqaoz';
 
-
 async function sendMsg(e) {
   e.preventDefault();
 
   const form = e.target;
   const btn = form.querySelector('button[type="submit"]');
+  const status = document.getElementById('formStatus');
 
-  if (!btn) {
-    alert('Submit button not found. Check your HTML.');
-    return;
-  }
+  if (!btn) return;
 
   const originalText = btn.textContent;
 
@@ -103,48 +99,51 @@ async function sendMsg(e) {
   btn.disabled = true;
   btn.textContent = 'SENDING...';
 
+  if (status) {
+    status.textContent = 'Sending your message...';
+  }
+
   try {
-    const response = await fetch(
-      'https://formspree.io/f/xbgyqaoz',
-      {
-        method: 'POST',
-        body: new FormData(form),
-        headers: {
-          Accept: 'application/json'
-        }
+    const formData = new FormData(form);
+
+    const response = await fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        Accept: 'application/json'
       }
-    );
+    });
 
-    const responseText = await response.text();
+    const result = await response.json();
 
-    let result = {};
-    try {
-      result = JSON.parse(responseText);
-    } catch {
-      result = { message: responseText };
-    }
-
-    console.log('Formspree HTTP status:', response.status);
     console.log('Formspree response:', result);
 
     if (!response.ok) {
       throw new Error(
         result.errors?.map(err => err.message).join(', ') ||
         result.error ||
-        result.message ||
-        `HTTP error ${response.status}`
+        `Request failed: HTTP ${response.status}`
       );
     }
 
-    btn.textContent = 'MESSAGE SENT ✓';
-    btn.style.background = '#16a34a';
     form.reset();
 
-  } catch (error) {
-    console.error('Contact form error:', error);
+    btn.textContent = 'MESSAGE SENT ✓';
+    btn.style.background = '#16a34a';
 
-    btn.textContent = 'FAILED: ' + error.message;
+    if (status) {
+      status.textContent = 'Thank you! Your message has been sent successfully.';
+    }
+
+  } catch (error) {
+    console.error('Formspree submission error:', error);
+
+    btn.textContent = 'FAILED - TRY AGAIN';
     btn.style.background = '#dc2626';
+
+    if (status) {
+      status.textContent = error.message;
+    }
 
   } finally {
     btn.disabled = false;
